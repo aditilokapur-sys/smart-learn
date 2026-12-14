@@ -1,0 +1,152 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { Router } from 'express';
+import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+function findCacheDir(): string {
+  let current = __dirname;
+  for (let i = 0; i < 8; i++) {
+    if (fs.existsSync(path.join(current, 'shared', 'types.ts'))) {
+      const dir = path.join(current, 'data', 'tts_cache');
+      fs.mkdirSync(dir, { recursive: true });
+      return dir;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) break;
+    current = parent;
+  }
+  const fallback = path.join(process.cwd(), 'data', 'tts_cache');
+  fs.mkdirSync(fallback, { recursive: true });
+  return fallback;
+}
+
+const TTS_CACHE_DIR = findCacheDir();
+
+// Warm, soft female neural voices for every supported language
+const VOICE_MAP: Record<string, { edgeVoice: string; gttsLang: string }> = {
+  en: { edgeVoice: 'en-US-JennyNeural', gttsLang: 'en' },
+  hi: { edgeVoice: 'hi-IN-SwaraNeural', gttsLang: 'hi' },
+  es: { edgeVoice: 'es-ES-ElviraNeural', gttsLang: 'es' },
+  fr: { edgeVoice: 'fr-FR-DeniseNeural', gttsLang: 'fr' },
+};
+
+async function synthesizeWithEdgeNeural(
+  text: string,
+  voiceName: string,
+  rate: number
+): Promise<Buffer> {
+  const tts = new MsEdgeTTS();
+  await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+  const clampedRate = Math.max(0.65, Math.min(1.15, rate));
+  // Soft, warm, gentle female tone (slightly slower & warm pitch)
+  const { audioStream } = tts.toStream(text, {
+    rate: clampedRate,
+    pitch: '+4Hz',
+  });
+
+  const chunks: Buffer[] = [];
+  await new Promise<void>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Edge TTS timeout')), 8000);
+    audioStream.on('data', (chunk: Buffer) => chunks.push(chunk));
+    audioStream.on('end', () => {
+      clearTimeout(timeout);
+      resolve();
+    });
+    audioStream.on('error', (err: Error) => {
+      clearTimeout(timeout);
+      reject(err);
+    });
+  });
+
+  const buffer = Buffer.concat(chunks);
+  if (buffer.length < 100) {
+    throw new Error('Empty Edge TTS audio buffer');
+  }
+  return buffer;
+}
+
+async function synthesizeWithGoogleTts(text: string, lang: string): Promise<Buffer> {
+  const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(
+    lang
+  )}&q=${encodeURIComponent(text.slice(0, 200))}`;
+  const res = await fetch(url, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0',
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`Google TTS status ${res.status}`);
+  }
+  const arr = await res.arrayBuffer();
+  const buf = Buffer.from(arr);
+  if (buf.length < 100) {
+    throw new Error('Empty Google TTS buffer');
+  }
+  return buf;
+}
+
+export const ttsRouter = Router();
+
+ttsRouter.get('/', async (req, res) => {
+  const rawText = String(req.query.text || '').trim();
+  const lang = String(req.query.lang || 'en').toLowerCase();
+  const rawRate = Number(req.query.rate || 0.9);
+  const rate = Number.isFinite(rawRate) ? Math.max(0.65, Math.min(1.15, rawRate)) : 0.9;
+
+  if (!rawText) {
+    res.status(400).json({ error: 'Text query is required.' });
+    return;
+  }
+
+  const text = rawText.slice(0, 500);
+  const voiceCfg = VOICE_MAP[lang] || VOICE_MAP.en;
+  const cacheKey = crypto
+    .createHash('sha256')
+    .update(`${voiceCfg.edgeVoice}|${rate.toFixed(2)}|${text}`)
+    .digest('hex');
+  const cacheFile = path.join(TTS_CACHE_DIR, `${cacheKey}.mp3`);
+
+  try {
+    if (fs.existsSync(cacheFile)) {
+      const cached = fs.readFileSync(cacheFile);
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.send(cached);
+      return;
+    }
+
+    let audioBuffer: Buffer | null = null;
+    try {
+      audioBuffer = await synthesizeWithEdgeNeural(text, voiceCfg.edgeVoice, rate);
+    } catch {
+      try {
+        audioBuffer = await synthesizeWithGoogleTts(text, voiceCfg.gttsLang);
+      } catch {
+        audioBuffer = null;
+      }
+    }
+
+    if (!audioBuffer) {
+      res.status(503).json({ error: 'Cloud TTS unavailable; use browser fallback.' });
+      return;
+    }
+
+    try {
+      fs.writeFileSync(cacheFile, audioBuffer);
+    } catch {
+      // Non-fatal cache write error
+    }
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(audioBuffer);
+  } catch (err) {
+    console.error('TTS error:', err);
+    res.status(503).json({ error: 'TTS failed' });
+  }
+});

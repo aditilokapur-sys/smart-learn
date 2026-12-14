@@ -1,0 +1,9 @@
+{
+  "name": "SMART LEARN",
+  "short_name": "SmartLearn",
+  "description": "Calm, adaptive learning platform for children with intellectual and developmental disabilities.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF7",
+  "theme_color": "#E6E0F8"
+}

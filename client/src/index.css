@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(155deg, #fffbf2 0%, #fff3e8 48%, #f7f1ff 100%);
+    min-height: 100vh;
+    color: #3a3242;
+  }
+
+  /* Calm keyboard focus ring for accessibility */
+  *:focus-visible {
+    outline: 3px solid #8b5cf6;
+    outline-offset: 3px;
+    border-radius: 14px;
+  }
+}
+
+.dyslexia-mode,
+.dyslexia-mode * {
+  font-family: 'Verdana', 'Tahoma', sans-serif !important;
+  letter-spacing: 0.05em !important;
+  word-spacing: 0.14em !important;
+  line-height: 1.75 !important;
+}
+
+.high-contrast-mode {
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+.high-contrast-mode .calm-card {
+  background: #ffffff !important;
+  border: 3px solid #1e293b !important;
+  box-shadow: none !important;
+}
+
+.high-contrast-mode .calm-button {
+  border: 2px solid #0f172a !important;
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.calm-card {
+  @apply rounded-[2rem] bg-white/95 border border-amber-100/80 shadow-calm transition-all duration-200;
+}
+
+.calm-button {
+  @apply rounded-2xl font-bold transition-all duration-200 active:scale-[0.98] min-h-[52px] px-5 py-3 flex items-center justify-center gap-2;
+}
