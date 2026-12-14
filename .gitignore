@@ -14,7 +14,7 @@ server/dist/
 client/dist/
 
 # Runtime SQLite database & TTS cache
-data/
+/data/
 *.db
 *.db-wal
 *.db-shm

@@ -7,7 +7,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server/src/index.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test dist/server/src/services/adaptiveEngine.test.js || tsx --test src/services/adaptiveEngine.test.ts"
+    "test": "tsx --test src/services/adaptiveEngine.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",
