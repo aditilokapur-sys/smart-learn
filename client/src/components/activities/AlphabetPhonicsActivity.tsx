@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Volume2 } from 'lucide-react';
 import { ActivityPayload } from '../../../../shared/types';
 import { useAccessibility } from '../../context/AccessibilityContext';
+import { t } from '../../i18n/translations';
 import { VisualIllustration } from '../common/VisualIllustration';
 
 interface Props {
@@ -28,7 +29,18 @@ export const AlphabetPhonicsActivity: React.FC<Props> = ({
   const handleCardTap = (item: (typeof cfg.letters)[number]) => {
     setActiveLetter(item);
     chime('tap');
-    speak(`${item.upper} says ${item.phonetic}. ${item.upper} for ${item.word}!`);
+    const lang = settings.language;
+    if (lang === 'kn') {
+      speak(`${item.upper} ಅಕ್ಷರದ ಶಬ್ದ "${item.phonetic}". ${item.upper} for ${item.word}!`);
+    } else if (lang === 'hi') {
+      speak(`${item.upper} की ध्वनि "${item.phonetic}" है। ${item.upper} for ${item.word}!`);
+    } else if (lang === 'es') {
+      speak(`${item.upper} suena "${item.phonetic}". ${item.upper} for ${item.word}!`);
+    } else if (lang === 'fr') {
+      speak(`${item.upper} fait "${item.phonetic}". ${item.upper} for ${item.word}!`);
+    } else {
+      speak(`${item.upper} says ${item.phonetic}. ${item.upper} for ${item.word}!`);
+    }
   };
 
   const handleChallengePick = (optId: string, isCorrect?: boolean) => {
@@ -42,8 +54,9 @@ export const AlphabetPhonicsActivity: React.FC<Props> = ({
       onComplete({ isCorrect: true, attemptsUsed: nextAttempts, hintUsed: hintVisible });
     } else {
       chime('tryAgain');
-      setNudge(`It's okay to try again! Listen to the ${cfg.challengeLetter} card above—you've got this!`);
-      speak(`It's okay to try again! Listen to the ${cfg.challengeLetter} card above!`);
+      const retryText = t(settings.language, 'tryAnotherMatch');
+      setNudge(retryText);
+      speak(retryText);
       if (nextAttempts >= 2) onShowHint();
     }
   };
@@ -83,7 +96,7 @@ export const AlphabetPhonicsActivity: React.FC<Props> = ({
       {/* Challenge Question */}
       <div className="bg-pastel-cream rounded-3xl p-6 border-2 border-purple-100 text-center space-y-4">
         <h3 className="text-xl font-extrabold text-slate-800">
-          Which picture starts with the letter{' '}
+          {t(settings.language, 'englishChallengePrompt')}{' '}
           <span className="inline-block px-3 py-1 rounded-xl bg-pastel-pink text-rose-900 text-2xl mx-1">
             {cfg.challengeLetter}
           </span>

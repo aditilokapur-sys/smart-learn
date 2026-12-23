@@ -124,7 +124,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
         </div>
         {showEq && (
           <div className="bg-pastel-mint px-6 py-2 rounded-full font-extrabold text-2xl text-emerald-900 shadow-sm">
-            2 + 3 = 5 Apples!
+            {localizeText('2 + 3 = 5 Apples!', lang)}
           </div>
         )}
       </div>
@@ -162,7 +162,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
           })}
         </div>
         <div className="bg-pastel-peach px-5 py-2 rounded-full font-extrabold text-orange-950 text-lg">
-          {total} − {removed} = {total - removed} left!
+          {localizeText(`${total} − ${removed} = ${total - removed} left!`, lang)}
         </div>
       </div>
     );
@@ -192,7 +192,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
           })}
         </div>
         <div className="bg-pastel-blue px-5 py-2 rounded-full font-extrabold text-sky-900">
-          7 Birds − 3 Fly Away = 4 Birds Stay!
+          {localizeText('7 Birds − 3 Fly Away = 4 Birds Stay!', lang)}
         </div>
       </div>
     );
@@ -240,7 +240,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
             className="bg-white rounded-3xl p-4 border-2 border-sky-100 flex flex-col items-center gap-2 shadow-sm"
           >
             <VisualIllustration name={item.ill} size={62} />
-            <span className="font-extrabold text-xs text-slate-700">{item.label}</span>
+            <span className="font-extrabold text-xs text-slate-700">{localizeText(item.label, lang)}</span>
           </motion.div>
         ))}
       </div>
@@ -253,13 +253,13 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
         <motion.div animate={floatAnim(0)} className="flex flex-col items-center gap-2">
           <VisualIllustration name="elephant" size={92} />
           <span className="px-3 py-1 rounded-full bg-pastel-lavender font-extrabold text-sm text-purple-900">
-            BIG Elephant
+            {localizeText('BIG Elephant', lang)}
           </span>
         </motion.div>
         <motion.div animate={floatAnim(0.3)} className="flex flex-col items-center gap-2">
           <VisualIllustration name="mouse" size={50} />
           <span className="px-3 py-1 rounded-full bg-pastel-peach font-extrabold text-sm text-orange-950">
-            SMALL Mouse
+            {localizeText('SMALL Mouse', lang)}
           </span>
         </motion.div>
       </div>
@@ -283,9 +283,9 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
         </div>
         <div className="flex items-center gap-3 bg-white/90 px-5 py-2.5 rounded-2xl border border-sky-100">
           <div className="h-4 w-36 bg-sky-400 rounded-full" />
-          <span className="text-xs font-extrabold text-sky-900">Longer</span>
+          <span className="text-xs font-extrabold text-sky-900">{localizeText('Longer', lang)}</span>
           <div className="h-4 w-16 bg-amber-300 rounded-full" />
-          <span className="text-xs font-extrabold text-amber-900">Shorter</span>
+          <span className="text-xs font-extrabold text-amber-900">{localizeText('Shorter', lang)}</span>
         </div>
       </div>
     );
@@ -298,11 +298,11 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
           <VisualIllustration name="banana" size={50} />
           <span className="font-extrabold text-lg text-amber-900">3 +</span>
           <VisualIllustration name="apple" size={50} />
-          <span className="font-extrabold text-lg text-amber-900">2 = 5 Coins</span>
+          <span className="font-extrabold text-lg text-amber-900">{localizeText('2 = 5 Coins', lang)}</span>
         </div>
         <div className="bg-white rounded-3xl p-4 border-2 border-sky-200 flex flex-col items-center gap-1 shadow-sm">
           <VisualIllustration name="clock_circle" size={56} />
-          <span className="font-extrabold text-xs text-sky-900">9:00 o-clock</span>
+          <span className="font-extrabold text-xs text-sky-900">{localizeText('9:00 o-clock', lang)}</span>
         </div>
       </div>
     );
@@ -334,7 +334,9 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
               {it.ch}
             </div>
             <VisualIllustration name={it.ill} size={62} />
-            <span className="font-extrabold text-xl text-slate-800">{it.word}</span>
+            <span className="font-extrabold text-xl text-slate-800">
+              {it.word === 'Twins' ? localizeText('Twins', lang) : it.word}
+            </span>
           </motion.div>
         ))}
       </div>
@@ -386,7 +388,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
             className="bg-white rounded-3xl p-3 border border-amber-100 flex flex-col items-center gap-1 shadow-sm"
           >
             <VisualIllustration name={x.ill} size={52} />
-            <span className="text-xs font-extrabold text-slate-700">{x.tag}</span>
+            <span className="text-xs font-extrabold text-slate-700">{localizeText(x.tag, lang)}</span>
           </motion.div>
         ))}
       </div>
@@ -403,7 +405,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
             className="bg-white rounded-3xl p-4 border border-purple-100 flex flex-col items-center gap-1 shadow-sm"
           >
             <VisualIllustration name={x.ill} size={56} />
-            <span className="text-xs font-extrabold text-slate-700">{x.label}</span>
+            <span className="text-xs font-extrabold text-slate-700">{localizeText(x.label, lang)}</span>
           </motion.div>
         ))}
       </div>
@@ -598,9 +600,9 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
           <div className="w-10 h-10 rounded-full bg-emerald-400" />
         </div>
         <div className="text-left space-y-1.5 font-extrabold text-base">
-          <div className="text-rose-700">● Red = STOP</div>
-          <div className="text-amber-700">● Yellow = WAIT</div>
-          <div className="text-emerald-700">● Green = GO</div>
+          <div className="text-rose-700">{localizeText('● Red = STOP', lang)}</div>
+          <div className="text-amber-700">{localizeText('● Yellow = WAIT', lang)}</div>
+          <div className="text-emerald-700">{localizeText('● Green = GO', lang)}</div>
         </div>
       </div>
     );
@@ -642,7 +644,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
               <span className="font-bold text-slate-400">→</span>
               <VisualIllustration name={p.h} size={46} />
             </div>
-            <span className="text-xs font-extrabold text-slate-700">{p.label}</span>
+            <span className="text-xs font-extrabold text-slate-700">{localizeText(p.label, lang)}</span>
           </motion.div>
         ))}
       </div>
@@ -657,14 +659,14 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
           className="bg-amber-50 rounded-3xl p-4 border-2 border-amber-200 flex flex-col items-center gap-2"
         >
           <VisualIllustration name="sun" size={64} />
-          <span className="text-sm font-extrabold text-amber-900">Daytime: Sun</span>
+          <span className="text-sm font-extrabold text-amber-900">{localizeText('Daytime: Sun', lang)}</span>
         </motion.div>
         <motion.div
           animate={floatAnim(0.3)}
           className="bg-indigo-50 rounded-3xl p-4 border-2 border-indigo-200 flex flex-col items-center gap-2"
         >
           <VisualIllustration name="moon_stars" size={64} />
-          <span className="text-sm font-extrabold text-indigo-900">Nighttime: Moon & Stars</span>
+          <span className="text-sm font-extrabold text-indigo-900">{localizeText('Nighttime: Moon & Stars', lang)}</span>
         </motion.div>
       </div>
     );

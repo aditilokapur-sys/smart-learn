@@ -41,7 +41,7 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
   onBack,
 }) => {
   const { activeChild, updateActiveChildLocal } = useAuth();
-  const { settings, speak, stopAudio } = useAccessibility();
+  const { settings, speak, preload, stopAudio } = useAccessibility();
   const localizedTopic = localizeTopic(topic, settings.language);
 
   const [tab, setTab] = useState<'story' | 'activity'>(initialMode);
@@ -69,8 +69,10 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
       setProgress(data.progress);
       setDecision(data.decision);
       startTimeRef.current = Date.now();
+      const locAct = localizeActivity(data.decision.activity, settings.language);
+      preload([locAct.instructionAudio, locAct.hintText, locAct.encouragementText]);
       if (tab === 'activity') {
-        speak(localizeActivity(data.decision.activity, settings.language).instructionAudio);
+        speak(locAct.instructionAudio);
       }
     } catch {
       // Offline fallback to first topic activity

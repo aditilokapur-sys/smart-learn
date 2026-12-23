@@ -3,6 +3,8 @@ import {
   Eye,
   Globe,
   Home,
+  Loader2,
+  Music,
   PauseCircle,
   ShieldCheck,
   Sparkles,
@@ -12,7 +14,9 @@ import {
 } from 'lucide-react';
 import { LanguageCode } from '../../../../shared/types';
 import { useAccessibility } from '../../context/AccessibilityContext';
+import { useAuth } from '../../context/AuthContext';
 import { LANGUAGE_LABELS, t } from '../../i18n/translations';
+import { apiRequest } from '../../utils/api';
 
 interface AccessibilityBarProps {
   onHome?: () => void;
@@ -29,7 +33,23 @@ export const AccessibilityBar: React.FC<AccessibilityBarProps> = ({
   showHome = false,
   mode,
 }) => {
-  const { settings, updateSettings, stopAudio } = useAccessibility();
+  const { settings, audioStatus, updateSettings, stopAudio } = useAccessibility();
+  const { activeChild, updateActiveChildLocal } = useAuth();
+
+  const handleLanguageChange = (newLang: LanguageCode) => {
+    stopAudio();
+    updateSettings({ language: newLang });
+    if (activeChild) {
+      const nextAccessibility = { ...activeChild.accessibility, language: newLang };
+      updateActiveChildLocal({ preferredLanguage: newLang, accessibility: nextAccessibility });
+      apiRequest(`/api/parent/child/${activeChild.id}/settings`, {
+        method: 'PUT',
+        body: JSON.stringify({ preferredLanguage: newLang, accessibility: { language: newLang } }),
+      }).catch(() => {});
+    }
+  };
+
+  const celebrationOn = settings.audioEnabled && settings.celebrationSoundEnabled !== false;
 
   return (
     <header className="sticky top-0 z-30 backdrop-blur-md bg-pastel-cream/90 border-b border-amber-100/80 shadow-soft">
@@ -70,6 +90,13 @@ export const AccessibilityBar: React.FC<AccessibilityBarProps> = ({
               <span className="hidden sm:inline">{t(settings.language, 'pause')}</span>
             </button>
           )}
+
+          {audioStatus.loading && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-blue text-sky-900 text-xs font-extrabold">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span>{t(settings.language, 'loadingAudio')}</span>
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -93,6 +120,26 @@ export const AccessibilityBar: React.FC<AccessibilityBarProps> = ({
               {settings.audioEnabled ? t(settings.language, 'audioOn') : t(settings.language, 'muted')}
             </span>
           </button>
+
+          {/* Celebration Music Toggle */}
+          {settings.audioEnabled && (
+            <button
+              type="button"
+              onClick={() => updateSettings({ celebrationSoundEnabled: !celebrationOn })}
+              aria-pressed={celebrationOn}
+              className={`px-2.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1 transition min-h-[42px] ${
+                celebrationOn
+                  ? 'bg-pastel-butter text-amber-950 border border-amber-200'
+                  : 'bg-slate-100 text-slate-500'
+              }`}
+              title={celebrationOn ? t(settings.language, 'celebrationOn') : t(settings.language, 'celebrationOff')}
+            >
+              <Music className="w-4 h-4" />
+              <span className="hidden xl:inline">
+                {celebrationOn ? t(settings.language, 'celebrationOn') : t(settings.language, 'celebrationOff')}
+              </span>
+            </button>
+          )}
 
           {/* Audio Speed */}
           {settings.audioEnabled && (
@@ -157,7 +204,7 @@ export const AccessibilityBar: React.FC<AccessibilityBarProps> = ({
             <select
               aria-label="Language"
               value={settings.language}
-              onChange={(e) => updateSettings({ language: e.target.value as LanguageCode })}
+              onChange={(e) => handleLanguageChange(e.target.value as LanguageCode)}
               className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none"
             >
               {Object.entries(LANGUAGE_LABELS).map(([code, meta]) => (

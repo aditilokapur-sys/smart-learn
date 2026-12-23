@@ -27,16 +27,51 @@ function findCacheDir(): string {
 
 const TTS_CACHE_DIR = findCacheDir();
 
-// Warm, soft female neural voices for every supported language
+// Sweet, warm, honey-like adult female neural voices (gentle volume, natural pitch, never childlike or heavy)
 const VOICE_MAP: Record<
   string,
-  { edgeVoice: string; gttsLang: string; pitch: string; volume: string; rateScale: number }
+  { edgeVoice: string; gttsLang: string; pitch: string; volume: string; rateScale: number; label: string }
 > = {
-  en: { edgeVoice: 'en-US-AvaNeural', gttsLang: 'en', pitch: '-2Hz', volume: '-18%', rateScale: 0.93 },
-  hi: { edgeVoice: 'hi-IN-SwaraNeural', gttsLang: 'hi', pitch: '+0Hz', volume: '-10%', rateScale: 0.96 },
-  kn: { edgeVoice: 'kn-IN-SapnaNeural', gttsLang: 'kn', pitch: '+0Hz', volume: '-10%', rateScale: 0.96 },
-  es: { edgeVoice: 'es-ES-ElviraNeural', gttsLang: 'es', pitch: '+0Hz', volume: '-12%', rateScale: 0.95 },
-  fr: { edgeVoice: 'fr-FR-YvetteNeural', gttsLang: 'fr', pitch: '+0Hz', volume: '-12%', rateScale: 0.95 },
+  en: {
+    edgeVoice: 'en-US-AvaNeural',
+    gttsLang: 'en-IN',
+    pitch: '+1%',
+    volume: '-10%',
+    rateScale: 0.9,
+    label: 'Warm Sweet Female (Ava Neural)',
+  },
+  hi: {
+    edgeVoice: 'hi-IN-SwaraNeural',
+    gttsLang: 'hi',
+    pitch: '+2%',
+    volume: '-10%',
+    rateScale: 0.91,
+    label: 'Indian Hindi Sweet Female (Swara Neural)',
+  },
+  kn: {
+    edgeVoice: 'kn-IN-SapnaNeural',
+    gttsLang: 'kn',
+    pitch: '+2%',
+    volume: '-10%',
+    rateScale: 0.91,
+    label: 'Indian Kannada Sweet Female (Sapna Neural)',
+  },
+  es: {
+    edgeVoice: 'es-ES-ElviraNeural',
+    gttsLang: 'es',
+    pitch: '+1%',
+    volume: '-10%',
+    rateScale: 0.92,
+    label: 'Spanish Sweet Female (Elvira Neural)',
+  },
+  fr: {
+    edgeVoice: 'fr-FR-YvetteNeural',
+    gttsLang: 'fr',
+    pitch: '+1%',
+    volume: '-10%',
+    rateScale: 0.92,
+    label: 'French Sweet Female (Yvette Neural)',
+  },
 };
 
 async function synthesizeWithEdgeNeural(
@@ -106,6 +141,17 @@ async function synthesizeWithGoogleTts(text: string, lang: string): Promise<Buff
 
 export const ttsRouter = Router();
 
+ttsRouter.get('/voices', (_req, res) => {
+  res.json({
+    voices: Object.entries(VOICE_MAP).map(([lang, cfg]) => ({
+      lang,
+      edgeVoice: cfg.edgeVoice,
+      fallbackLang: cfg.gttsLang,
+      label: cfg.label,
+    })),
+  });
+});
+
 ttsRouter.get('/', async (req, res) => {
   const rawText = String(req.query.text || '').trim();
   const lang = String(req.query.lang || 'en').toLowerCase();
@@ -121,7 +167,7 @@ ttsRouter.get('/', async (req, res) => {
   const voiceCfg = VOICE_MAP[lang] || VOICE_MAP.en;
   const cacheKey = crypto
     .createHash('sha256')
-    .update(`v2-soft|${voiceCfg.edgeVoice}|${voiceCfg.pitch}|${voiceCfg.volume}|${rate.toFixed(2)}|${text}`)
+    .update(`v6-sweet-honey-female|${voiceCfg.edgeVoice}|${voiceCfg.pitch}|${voiceCfg.volume}|${rate.toFixed(2)}|${text}`)
     .digest('hex');
   const cacheFile = path.join(TTS_CACHE_DIR, `${cacheKey}.mp3`);
 

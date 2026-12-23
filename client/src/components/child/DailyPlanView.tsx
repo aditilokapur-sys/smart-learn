@@ -29,16 +29,26 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({ onSelectTopic, onB
   const [planItems, setPlanItems] = useState<PlanItem[]>([]);
   const [breathingOpen, setBreathingOpen] = useState(false);
   const [breathPhase, setBreathPhase] = useState<'inhale' | 'exhale'>('inhale');
-  const isHi = settings.language === 'hi';
+  const lang = settings.language;
 
   useEffect(() => {
     if (!breathingOpen) return;
-    speak(isHi ? (breathPhase === 'inhale' ? 'साँस अंदर लें...' : 'साँस बाहर छोड़ें...') : breathPhase === 'inhale' ? 'Inhale...' : 'Exhale...');
+    const msg =
+      lang === 'kn'
+        ? breathPhase === 'inhale'
+          ? 'ನಿಧಾನವಾಗಿ ಉಸಿರು ತೆಗೆದುಕೊಳ್ಳಿ...'
+          : 'ನಿಧಾನವಾಗಿ ಉಸಿರು ಬಿಡಿ...'
+        : lang === 'hi'
+          ? breathPhase === 'inhale'
+            ? 'साँस अंदर लें...'
+            : 'साँस बाहर छोड़ें...'
+          : t(lang, breathPhase);
+    speak(msg);
     const timer = setTimeout(() => {
       setBreathPhase((p) => (p === 'inhale' ? 'exhale' : 'inhale'));
     }, 4200);
     return () => clearTimeout(timer);
-  }, [breathingOpen, breathPhase, isHi]);
+  }, [breathingOpen, breathPhase, lang]);
 
   useEffect(() => {
     return () => stopAudio();
@@ -60,7 +70,7 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({ onSelectTopic, onB
           className="calm-button bg-white border border-slate-200 text-slate-700"
         >
           <ArrowLeft className="w-5 h-5" />
-          <span>Back to Dashboard</span>
+          <span>{t(lang, 'backToDashboard')}</span>
         </button>
 
         <button
@@ -77,19 +87,29 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({ onSelectTopic, onB
           className="calm-button bg-pastel-mint hover:bg-emerald-200 text-emerald-950 border border-emerald-200"
         >
           <Wind className="w-5 h-5" />
-          <span>{breathingOpen ? (isHi ? 'साँस अभ्यास बंद करें' : 'Close Calm Break') : t(settings.language, 'takeBreak')}</span>
+          <span>
+            {breathingOpen
+              ? lang === 'kn'
+                ? 'ವಿರಾಮ ಮುಚ್ಚಿ'
+                : lang === 'hi'
+                  ? 'साँस अभ्यास बंद करें'
+                  : 'Close Calm Break'
+              : t(lang, 'takeBreak')}
+          </span>
         </button>
       </div>
 
       {breathingOpen && (
         <div className="calm-card p-8 bg-gradient-to-br from-pastel-mint/70 to-pastel-blue/50 text-center space-y-4">
           <h2 className="text-2xl font-extrabold text-slate-800">
-            {isHi ? 'शांत साँस अभ्यास' : 'Peaceful Breathing Break'}
+            {lang === 'kn' ? 'ಶಾಂತ ಉಸಿರಾಟದ ವಿರಾಮ' : lang === 'hi' ? 'शांत साँस अभ्यास' : 'Peaceful Breathing Break'}
           </h2>
           <p className="text-slate-700 font-semibold">
-            {isHi
-              ? 'मधुर आवाज़ के साथ धीरे से साँस अंदर लें और बाहर छोड़ें।'
-              : 'Follow the gentle voice: breathe in slowly... and breathe out softly.'}
+            {lang === 'kn'
+              ? 'ಮೃದುವಾದ ಧ್ವನಿಯೊಂದಿಗೆ ನಿಧಾನವಾಗಿ ಉಸಿರು ತೆಗೆದುಕೊಳ್ಳಿ ಮತ್ತು ಬಿಡಿ.'
+              : lang === 'hi'
+                ? 'मधुर आवाज़ के साथ धीरे से साँस अंदर लें और बाहर छोड़ें।'
+                : 'Follow the gentle voice: breathe in slowly... and breathe out softly.'}
           </p>
           <div className="flex justify-center py-4">
             <motion.div
@@ -108,17 +128,17 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({ onSelectTopic, onB
           <div>
             <div className="inline-flex items-center gap-2 text-purple-800 bg-pastel-lavender px-3 py-1 rounded-full text-xs font-extrabold uppercase">
               <Calendar className="w-4 h-4" />
-              <span>Personalized Daily Plan</span>
+              <span>{t(lang, 'personalizedDailyPlan')}</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800 mt-2">
-              {activeChild?.name}'s Gentle Learning Steps
+              {activeChild?.name}{t(lang, 'gentleStepsSuffix')}
             </h1>
           </div>
 
           <Mascot
             mascotId={activeChild?.mascot || 'pip'}
             size="sm"
-            message="Short, happy sessions! Do one step at a time and take breaks whenever you wish."
+            message={t(lang, 'dailyMascotMsg')}
           />
         </div>
 
@@ -134,20 +154,20 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({ onSelectTopic, onB
                   <VisualIllustration name={item.subject.illustration} size={58} />
                   <div>
                     <div className="text-xs font-extrabold uppercase text-slate-600">
-                      {localizeText(item.subject.name, settings.language)}
+                      {localizeText(item.subject.name, lang)}
                     </div>
                     <h3 className="text-xl font-extrabold text-slate-800">
-                      {localizeText(item.topic.title, settings.language)}
+                      {localizeText(item.topic.title, lang)}
                     </h3>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1 bg-white/85 px-3 py-1 rounded-full text-xs font-extrabold text-slate-700 shrink-0">
-                  <Clock className="w-3.5 h-3.5" /> {item.minutes} min
+                  <Clock className="w-3.5 h-3.5" /> {item.minutes} {t(lang, 'minutesLabel')}
                 </span>
               </div>
 
               <p className="text-sm font-semibold text-slate-700">
-                {item.decision.gentleMessageForChild}
+                {localizeText(item.decision.gentleMessageForChild, lang)}
               </p>
 
               <button
@@ -156,7 +176,7 @@ export const DailyPlanView: React.FC<DailyPlanViewProps> = ({ onSelectTopic, onB
                 className="calm-button bg-white hover:bg-slate-50 text-slate-900 shadow-sm"
               >
                 <Play className="w-5 h-5 fill-slate-800" />
-                <span>Start {item.subject.name}</span>
+                <span>{t(lang, 'startLabel')} {localizeText(item.subject.name, lang)}</span>
               </button>
             </div>
           ))}

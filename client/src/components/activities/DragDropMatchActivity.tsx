@@ -415,6 +415,7 @@ const MatchPairsInner: React.FC<
 const SentenceBuilderInner: React.FC<
   Props & { speak: (t: string) => void; chime: (k: 'success' | 'tap' | 'tryAgain') => void }
 > = ({ activity, onComplete, onShowHint, hintVisible, speak, chime }) => {
+  const { settings } = useAccessibility();
   const cfg = activity.sentenceConfig!;
   const [chosen, setChosen] = useState<Array<{ tile: string; idx: number }>>([]);
   const [attempts, setAttempts] = useState(0);
@@ -447,8 +448,9 @@ const SentenceBuilderInner: React.FC<
         onComplete({ isCorrect: true, attemptsUsed: nextAttempts, hintUsed: hintVisible });
       } else {
         chime('tryAgain');
-        setNudge("Almost! Tap 'Clear' and check the first tile.");
-        speak("Almost! Let's check the order together.");
+        const msg = t(settings.language, 'tryAgainOrder');
+        setNudge(msg);
+        speak(msg);
         if (nextAttempts >= 2) onShowHint();
       }
     }
@@ -511,7 +513,7 @@ const SentenceBuilderInner: React.FC<
             onClick={() => setChosen([])}
             className="px-5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700"
           >
-            Clear Tiles
+            {t(settings.language, 'clearTiles')}
           </button>
           <button
             type="button"
@@ -519,7 +521,7 @@ const SentenceBuilderInner: React.FC<
             className="px-5 py-2 rounded-xl bg-pastel-blue font-bold text-sky-900 flex items-center gap-1.5"
           >
             <Volume2 className="w-4 h-4" />
-            <span>Hear Target</span>
+            <span>{t(settings.language, 'hearTarget')}</span>
           </button>
         </div>
       )}

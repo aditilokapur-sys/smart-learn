@@ -25,6 +25,7 @@ export type ActivityType =
 
 export interface AccessibilitySettings {
   audioEnabled: boolean;
+  celebrationSoundEnabled?: boolean;
   audioSpeed: number; // 0.65 (slow), 0.85 (calm), 1.0 (normal)
   captionsEnabled: boolean;
   reducedMotion: boolean;

@@ -42,7 +42,7 @@ export const CountingActivity: React.FC<CountingActivityProps> = ({
       } else if (removedIds.length < cfg.deltaCount) {
         const next = [...removedIds, index];
         setRemovedIds(next);
-        speak(`Removed ${next.length}`);
+        speak(`${next.length}`);
       }
       return;
     }
@@ -141,7 +141,11 @@ export const CountingActivity: React.FC<CountingActivityProps> = ({
         {cfg.operation === 'subtract' && (
           <div className="space-y-3 text-center">
             <p className="text-sm font-bold text-slate-600">
-              Tap {cfg.deltaCount} {cfg.itemName} to gently move them away ({removedIds.length}/{cfg.deltaCount} moved):
+              {settings.language === 'kn'
+                ? `${cfg.deltaCount} ${localizeText(cfg.itemName, 'kn')} ನಿಧಾನವಾಗಿ ತೆಗೆದುಹಾಕಲು ಟ್ಯಾಪ್ ಮಾಡಿ (${removedIds.length}/${cfg.deltaCount}):`
+                : settings.language === 'hi'
+                  ? `${cfg.deltaCount} ${localizeText(cfg.itemName, 'hi')} हटाने के लिए धीरे से टैप करें (${removedIds.length}/${cfg.deltaCount}):`
+                  : `Tap ${cfg.deltaCount} ${cfg.itemName} to gently move them away (${removedIds.length}/${cfg.deltaCount} moved):`}
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               {Array.from({ length: cfg.startCount }).map((_, idx) => {

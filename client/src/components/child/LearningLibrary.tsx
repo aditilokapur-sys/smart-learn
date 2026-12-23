@@ -39,21 +39,23 @@ export const LearningLibrary: React.FC<LearningLibraryProps> = ({
       .catch(() => {});
   }, [activeChild?.id]);
 
-  const filtered = topics.filter((t) => {
-    if (tab === 'favorites' && !activeChild?.favoriteTopics.includes(t.id)) return false;
+  const filtered = topics.filter((topic) => {
+    if (tab === 'favorites' && !activeChild?.favoriteTopics.includes(topic.id)) return false;
     if (tab === 'revise') {
-      const p = progressMap[t.id];
+      const p = progressMap[topic.id];
       const due = p?.nextReviewAt && new Date(p.nextReviewAt).getTime() <= Date.now();
       const needsHelp = p && p.masteryScore < 0.6;
       if (!due && !needsHelp) return false;
     }
-    if (subjectFilter !== 'all' && t.subjectId !== subjectFilter) return false;
+    if (subjectFilter !== 'all' && topic.subjectId !== subjectFilter) return false;
     if (query.trim()) {
       const q = query.trim().toLowerCase();
       return (
-        t.title.toLowerCase().includes(q) ||
-        t.shortDescription.toLowerCase().includes(q) ||
-        t.tags.some((tag) => tag.toLowerCase().includes(q))
+        topic.title.toLowerCase().includes(q) ||
+        localizeText(topic.title, settings.language).toLowerCase().includes(q) ||
+        topic.shortDescription.toLowerCase().includes(q) ||
+        localizeText(topic.shortDescription, settings.language).toLowerCase().includes(q) ||
+        topic.tags.some((tag) => tag.toLowerCase().includes(q))
       );
     }
     return true;
@@ -75,20 +77,20 @@ export const LearningLibrary: React.FC<LearningLibraryProps> = ({
           className="calm-button bg-white border border-slate-200 text-slate-700"
         >
           <ArrowLeft className="w-5 h-5" />
-          <span>Back to Dashboard</span>
+          <span>{t(settings.language, 'backToDashboard')}</span>
         </button>
       </div>
 
       <div className="calm-card p-6 bg-white space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800">
-            Learning Library
+            {t(settings.language, 'library')}
           </h1>
           <div className="flex flex-wrap gap-2">
             {[
-              { id: 'all', label: 'All Lessons' },
-              { id: 'favorites', label: 'Saved Favorites', icon: Heart },
-              { id: 'revise', label: 'Repeat & Revise', icon: RefreshCw },
+              { id: 'all', label: t(settings.language, 'allLessons') },
+              { id: 'favorites', label: t(settings.language, 'savedFavorites'), icon: Heart },
+              { id: 'revise', label: t(settings.language, 'revise'), icon: RefreshCw },
             ].map((item) => (
               <button
                 key={item.id}
@@ -114,28 +116,28 @@ export const LearningLibrary: React.FC<LearningLibraryProps> = ({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search apples, alphabet, plants, animals, safety..."
+              placeholder={t(settings.language, 'searchPlaceholder')}
               className="w-full pl-11 pr-4 py-3 rounded-2xl border border-slate-200 bg-pastel-cream font-semibold"
             />
           </div>
 
           <select
-            aria-label="Filter by subject"
+            aria-label={t(settings.language, 'allSubjects')}
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
             className="px-4 py-3 rounded-2xl border border-slate-200 bg-pastel-cream font-bold text-slate-700"
           >
-            <option value="all">All Subjects</option>
-            <option value="maths">Maths</option>
-            <option value="english">English</option>
-            <option value="gk">General Knowledge</option>
-            <option value="evs">EVS</option>
+            <option value="all">{t(settings.language, 'allSubjects')}</option>
+            <option value="maths">{t(settings.language, 'maths')}</option>
+            <option value="english">{t(settings.language, 'english')}</option>
+            <option value="gk">{t(settings.language, 'gk')}</option>
+            <option value="evs">{t(settings.language, 'evs')}</option>
           </select>
         </div>
 
         {filtered.length === 0 ? (
           <div className="py-12 text-center text-slate-500 font-bold">
-            No lessons match here yet. Try "All Lessons" or clear the search!
+            {t(settings.language, 'noLessonsMatch')}
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { ActivityPayload } from '../../../../shared/types';
 import { useAccessibility } from '../../context/AccessibilityContext';
+import { localizeText } from '../../i18n/contentHi';
+import { t } from '../../i18n/translations';
 
 interface PlantPartsActivityProps {
   activity: ActivityPayload;
@@ -18,7 +20,7 @@ export const PlantPartsActivity: React.FC<PlantPartsActivityProps> = ({
   hintVisible,
 }) => {
   const cfg = activity.plantPartsConfig!;
-  const { speak, chime } = useAccessibility();
+  const { settings, speak, chime } = useAccessibility();
   const [attempts, setAttempts] = useState(0);
   const [selectedFact, setSelectedFact] = useState('');
   const [completed, setCompleted] = useState(false);
@@ -37,7 +39,7 @@ export const PlantPartsActivity: React.FC<PlantPartsActivityProps> = ({
       onComplete({ isCorrect: true, attemptsUsed: nextAttempts, hintUsed: hintVisible });
     } else {
       chime('tryAgain');
-      speak(`Every try helps you learn! That is the ${part}. ${fact} Let's look for the ${cfg.targetPart}.`);
+      speak(`${t(settings.language, 'tryAnotherMatch')} ${localizeText(fact, settings.language)}`);
       if (nextAttempts >= 2) onShowHint();
     }
   };
@@ -138,7 +140,7 @@ export const PlantPartsActivity: React.FC<PlantPartsActivityProps> = ({
               onClick={() => handlePartClick(part)}
               className="calm-button bg-white hover:bg-pastel-mint border-2 border-emerald-200 text-emerald-950 capitalize text-lg"
             >
-              {part}
+              {t(settings.language, `part_${part}`)}
             </button>
           ))}
         </div>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Captions, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
+import { Captions, ChevronLeft, ChevronRight, Loader2, Pause, Play, RotateCcw, Volume2 } from 'lucide-react';
 import { StoryStep } from '../../../../shared/types';
 import { useAccessibility } from '../../context/AccessibilityContext';
 import { t } from '../../i18n/translations';
@@ -16,11 +16,15 @@ export const AnimatedStoryPlayer: React.FC<AnimatedStoryPlayerProps> = ({
   topicTitle,
   onFinishStory,
 }) => {
-  const { settings, updateSettings, speak, stopAudio } = useAccessibility();
+  const { settings, audioStatus, updateSettings, speak, preload, stopAudio } = useAccessibility();
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
 
   const step = steps[idx] || steps[0];
+
+  useEffect(() => {
+    preload(steps.map((s) => s.narration));
+  }, [topicTitle, settings.language]);
 
   useEffect(() => {
     setIdx(0);
@@ -79,8 +83,8 @@ export const AnimatedStoryPlayer: React.FC<AnimatedStoryPlayerProps> = ({
             onClick={() => speak(step.narration)}
             className="px-3 py-2 rounded-xl bg-pastel-blue hover:bg-sky-200 text-sky-900 text-xs font-bold flex items-center gap-1.5"
           >
-            <Volume2 className="w-4 h-4" />
-            <span>{t(settings.language, 'listen')}</span>
+            {audioStatus.loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
+            <span>{audioStatus.loading ? t(settings.language, 'loadingAudio') : t(settings.language, 'listen')}</span>
           </button>
         </div>
       </div>

@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Award, Sparkles, Star } from 'lucide-react';
+import { Award, Music, Sparkles, Star, VolumeX } from 'lucide-react';
 import { AchievementCertificate, MascotId, RewardBadge, StickerItem } from '../../../../shared/types';
 import { useAccessibility } from '../../context/AccessibilityContext';
 import { localizeText } from '../../i18n/contentHi';
@@ -34,11 +34,25 @@ export const GentleCelebration: React.FC<GentleCelebrationProps> = ({
   levelChanged,
   onContinue,
 }) => {
-  const { settings } = useAccessibility();
+  const { settings, updateSettings, celebrateSound, clapSound, speak } = useAccessibility();
+  const [clappedCount, setClappedCount] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    setClappedCount(0);
+    // Play cheerful celebration melody gently without cutting off ongoing speech
+    celebrateSound();
+    const timer = window.setTimeout(() => {
+      speak(t(settings.language, 'selfApplauseMsg'));
+    }, 950);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
   if (!open) return null;
 
   const lang = settings.language;
   const localizedMsg = localizeText(message, lang);
+  const celebrationOn = settings.audioEnabled && settings.celebrationSoundEnabled !== false;
   const hasMilestone = Boolean(
     levelChanged === 'up' || newBadges.length > 0 || newSticker || newCertificate
   );
@@ -53,9 +67,9 @@ export const GentleCelebration: React.FC<GentleCelebrationProps> = ({
       <motion.div
         initial={settings.reducedMotion ? false : { opacity: 0, scale: 0.94 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="calm-card relative overflow-hidden max-w-lg w-full p-7 text-center bg-gradient-to-b from-white to-pastel-cream border-2 border-purple-200"
+        className="calm-card relative overflow-hidden max-w-lg w-full p-6 md:p-7 text-center bg-gradient-to-b from-white to-pastel-cream border-2 border-purple-200 max-h-[92vh] overflow-y-auto"
       >
-        {/* Gentle celebratory floating stars for milestones */}
+        {/* Gentle celebratory floating stars */}
         {!settings.reducedMotion && (
           <div className="pointer-events-none absolute inset-x-0 top-3 flex justify-around opacity-85">
             {[0, 1, 2, 3].map((idx) => (
@@ -76,18 +90,63 @@ export const GentleCelebration: React.FC<GentleCelebrationProps> = ({
           </div>
         )}
 
-        <div className="flex justify-center mb-3 mt-2">
-          <Mascot mascotId={mascotId} mood="cheering" size="lg" />
+        {/* Quick mute/unmute toggle for celebration music */}
+        <div className="flex justify-end mb-1">
+          <button
+            type="button"
+            onClick={() =>
+              updateSettings({ celebrationSoundEnabled: !celebrationOn })
+            }
+            className="px-3 py-1 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-1.5"
+          >
+            {celebrationOn ? <Music className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            <span>{celebrationOn ? t(lang, 'celebrationOn') : t(lang, 'celebrationOff')}</span>
+          </button>
+        </div>
+
+        <div className="flex justify-center mb-2">
+          <Mascot mascotId={mascotId} mood="cheering" size="md" />
         </div>
 
         <h2 className="text-2xl md:text-3xl font-extrabold text-slate-800 mb-2">{localizedMsg}</h2>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 my-4">
+        {/* Self-Applause Celebration Box */}
+        <div className="bg-gradient-to-r from-pastel-butter/85 via-pastel-peach/70 to-pastel-pink/75 border-2 border-amber-200 rounded-3xl p-4 my-3 space-y-2.5">
+          <div className="flex items-center justify-center gap-2">
+            <motion.span
+              animate={
+                settings.reducedMotion
+                  ? undefined
+                  : { rotate: [-12, 12, -12], scale: clappedCount > 0 ? [1, 1.25, 1] : [1, 1.12, 1] }
+              }
+              transition={{ duration: 1.2, repeat: Infinity }}
+              className="text-3xl select-none"
+              aria-hidden="true"
+            >
+              👏
+            </motion.span>
+            <p className="font-extrabold text-amber-950 text-base md:text-lg">
+              {t(lang, 'selfApplauseMsg')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              clapSound();
+              setClappedCount((c) => c + 1);
+            }}
+            className="px-5 py-2 rounded-full bg-white hover:bg-amber-50 border-2 border-amber-300 text-amber-900 font-extrabold text-sm shadow-sm transition active:scale-95"
+          >
+            👏 {t(lang, 'clapBtn')} {clappedCount > 0 ? `(${clappedCount})` : ''}
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-3 my-3">
           {starsEarned > 0 && (
             <motion.div
               initial={settings.reducedMotion ? false : { scale: 0.85 }}
               animate={{ scale: 1 }}
-              className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2.5 flex items-center gap-2"
+              className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2 flex items-center gap-2"
             >
               <Star className="w-6 h-6 text-amber-500 fill-amber-400" />
               <span className="font-extrabold text-amber-900 text-lg">
@@ -98,7 +157,7 @@ export const GentleCelebration: React.FC<GentleCelebrationProps> = ({
           <motion.div
             initial={settings.reducedMotion ? false : { scale: 0.85 }}
             animate={{ scale: 1 }}
-            className="bg-pastel-mint border border-emerald-200 rounded-2xl px-4 py-2.5 flex items-center gap-2"
+            className="bg-pastel-mint border border-emerald-200 rounded-2xl px-4 py-2 flex items-center gap-2"
           >
             <Sparkles className="w-6 h-6 text-emerald-600" />
             <span className="font-extrabold text-emerald-900 text-lg">
@@ -146,7 +205,7 @@ export const GentleCelebration: React.FC<GentleCelebrationProps> = ({
         <button
           type="button"
           onClick={onContinue}
-          className="calm-button w-full mt-4 bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-500 hover:to-teal-500 text-white text-xl shadow-soft"
+          className="calm-button w-full mt-3 bg-gradient-to-r from-emerald-400 to-teal-400 hover:from-emerald-500 hover:to-teal-500 text-white text-xl shadow-soft"
         >
           {t(lang, 'keepLearningGently')}
         </button>

@@ -1,10 +1,12 @@
 import { ActivityPayload, LanguageCode, TopicDefinition } from '../../../shared/types';
 import { HI_CONTENT_MAP } from './contentHiMap';
+import { KN_FULL_MAP } from './contentKnMap';
 
 // Complete translations for Kannada (kn), Spanish (es), and French (fr)
-// covering all Subjects, Levels, Rewards, and the complete General Knowledge (GK) learning experience.
+// covering all Subjects, Maths, English, GK, EVS, Levels, and Rewards.
 const MULTILINGUAL_EXACT: Record<Exclude<LanguageCode, 'en' | 'hi'>, Record<string, string>> = {
   kn: {
+    ...KN_FULL_MAP,
     // Subjects & Descriptions
     'Maths': 'ಗಣಿತ (Maths)',
     'English': 'ಇಂಗ್ಲಿಷ್ (English)',
@@ -576,6 +578,15 @@ const MULTILINGUAL_EXACT: Record<Exclude<LanguageCode, 'en' | 'hi'>, Record<stri
   },
 };
 
+const KN_ITEM_NOUNS: Record<string, string> = {
+  apples: 'ಸೇಬುಗಳು',
+  ducks: 'ಬಾತುಕೋಳಿಗಳು',
+  cookies: 'ಕುಕೀಗಳು',
+  birds: 'ಪಕ್ಷಿಗಳು',
+  stars: 'ನಕ್ಷತ್ರಗಳು',
+  balloons: 'ಬಲೂನ್‌ಗಳು',
+};
+
 const LEVEL_FALLBACK: Record<Exclude<LanguageCode, 'en' | 'hi'>, Array<[RegExp, string]>> = {
   kn: [
     [/^Level (\d+): Beginner$/i, 'ಹಂತ $1: ಆರಂಭಿಕ'],
@@ -584,6 +595,13 @@ const LEVEL_FALLBACK: Record<Exclude<LanguageCode, 'en' | 'hi'>, Array<[RegExp, 
     [/^Level (\d+): Intermediate$/i, 'ಹಂತ $1: ಮಧ್ಯಮ'],
     [/^Level (\d+): Advanced$/i, 'ಹಂತ $1: ಮುಂದುವರಿದ'],
     [/^Level (\d+)$/i, 'ಹಂತ $1'],
+    [/^How many (.+) are left\?$/i, 'ಈಗ ಎಷ್ಟು $1 ಉಳಿದಿವೆ?'],
+    [/^How many (.+) are there\?$/i, 'ಇಲ್ಲಿ ಒಟ್ಟು ಎಷ್ಟು $1 ಇವೆ?'],
+    [/^(\d+) \+ (\d+) = (\d+) Apples!$/i, '$1 + $2 = $3 ಸೇಬುಗಳು!'],
+    [/^(\d+) − (\d+) = (\d+) left!$/i, '$1 − $2 = $3 ಉಳಿದಿವೆ!'],
+    [/^7 Birds − 3 Fly Away = 4 Birds Stay!$/i, '7 ಪಕ್ಷಿಗಳು − 3 ಹಾರಿದವು = 4 ಪಕ್ಷಿಗಳು ಉಳಿದವು!'],
+    [/^Tap (\d+) (.+) to gently move them away \((\d+)\/(\d+) moved\):$/i, '$1 $2 ತೆಗೆಯಲು ಒತ್ತಿ ($3/$4 ತೆಗೆದಿದೆ):'],
+    [/^Removed (\d+)$/i, '$1 ತೆಗೆಯಲಾಗಿದೆ'],
   ],
   es: [
     [/^Level (\d+): Beginner$/i, 'Nivel $1: Inicial'],
@@ -618,6 +636,16 @@ export function localizeTextUniversal(text: string, lang: LanguageCode): string 
   const patterns = LEVEL_FALLBACK[lang] || [];
   for (const [pattern, replacement] of patterns) {
     if (pattern.test(text)) {
+      if (lang === 'kn') {
+        return text.replace(pattern, (...args) => {
+          let out = replacement;
+          for (let i = 1; i < args.length - 2; i++) {
+            const val = String(args[i]);
+            out = out.replace(`$${i}`, KN_ITEM_NOUNS[val.toLowerCase()] || val);
+          }
+          return out;
+        });
+      }
       return text.replace(pattern, replacement);
     }
   }
