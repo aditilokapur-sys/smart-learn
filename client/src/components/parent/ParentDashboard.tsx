@@ -295,6 +295,7 @@ export const ParentDashboard: React.FC<ParentDashboardProps> = ({
                 >
                   <option value="en">English</option>
                   <option value="hi">Hindi (हिन्दी)</option>
+                  <option value="kn">Kannada (ಕನ್ನಡ)</option>
                   <option value="es">Spanish (Español)</option>
                   <option value="fr">French (Français)</option>
                 </select>

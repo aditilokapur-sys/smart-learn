@@ -104,7 +104,7 @@ export const AccessibilityBar: React.FC<AccessibilityBarProps> = ({
               title="Audio speaking speed"
             >
               <option value={0.75}>{t(settings.language, 'slowVoice')}</option>
-              <option value={0.9}>{t(settings.language, 'calmVoice')}</option>
+              <option value={0.85}>{t(settings.language, 'calmVoice')}</option>
               <option value={1.0}>{t(settings.language, 'normalVoice')}</option>
             </select>
           )}

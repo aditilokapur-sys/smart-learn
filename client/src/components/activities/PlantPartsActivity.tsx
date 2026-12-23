@@ -21,20 +21,23 @@ export const PlantPartsActivity: React.FC<PlantPartsActivityProps> = ({
   const { speak, chime } = useAccessibility();
   const [attempts, setAttempts] = useState(0);
   const [selectedFact, setSelectedFact] = useState('');
+  const [completed, setCompleted] = useState(false);
 
   const handlePartClick = (part: PartName) => {
+    if (completed) return;
     const nextAttempts = attempts + 1;
     setAttempts(nextAttempts);
     const fact = cfg.partFacts[part];
     setSelectedFact(fact);
 
     if (part === cfg.targetPart) {
+      setCompleted(true);
       chime('success');
       speak(`${activity.encouragementText} ${fact}`);
       onComplete({ isCorrect: true, attemptsUsed: nextAttempts, hintUsed: hintVisible });
     } else {
       chime('tryAgain');
-      speak(`That is the ${part}! ${fact} Let's look for the ${cfg.targetPart}.`);
+      speak(`Every try helps you learn! That is the ${part}. ${fact} Let's look for the ${cfg.targetPart}.`);
       if (nextAttempts >= 2) onShowHint();
     }
   };

@@ -2,7 +2,7 @@ export type UserRole = 'parent';
 
 export type LearningMethod = 'Visual' | 'Audio' | 'Interactive' | 'Mixed';
 
-export type LanguageCode = 'en' | 'hi' | 'es' | 'fr';
+export type LanguageCode = 'en' | 'hi' | 'kn' | 'es' | 'fr';
 
 export type SubjectId = 'maths' | 'english' | 'gk' | 'evs';
 
@@ -97,6 +97,7 @@ export interface QuizOption {
   label: string;
   illustration: string;
   soundText?: string;
+  soundAudio?: string;
   isCorrect?: boolean;
 }
 
@@ -122,6 +123,7 @@ export interface MatchPair {
   rightLabel: string;
   rightIllustration: string;
   speakText: string;
+  soundAudio?: string;
 }
 
 export interface ActivityPayload {
@@ -149,6 +151,8 @@ export interface ActivityPayload {
   quizConfig?: {
     question: string;
     questionScene?: string;
+    questionAudio?: string;
+    questionAudioLabel?: string;
     options: QuizOption[];
     explanation: string;
   };
@@ -284,6 +288,7 @@ export interface AttemptResult {
   newCertificate: AchievementCertificate | null;
   levelChanged: 'up' | 'down' | 'same';
   encouragingMessage: string;
+  isPracticeRepeat?: boolean;
   nextAdaptiveDecision: AdaptiveDecision;
 }
 

@@ -72,7 +72,7 @@ export const AnimatedStoryPlayer: React.FC<AnimatedStoryPlayerProps> = ({
             }`}
           >
             <Captions className="w-4 h-4" />
-            <span>Captions</span>
+            <span>{t(settings.language, 'captions')}</span>
           </button>
           <button
             type="button"
@@ -111,7 +111,7 @@ export const AnimatedStoryPlayer: React.FC<AnimatedStoryPlayerProps> = ({
             className="calm-button bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white px-5 py-2.5 min-h-[46px]"
           >
             {playing ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-            <span>{playing ? 'Pause Story' : 'Play Video'}</span>
+            <span>{playing ? t(settings.language, 'pauseStory') : t(settings.language, 'playVideo')}</span>
           </button>
           <button
             type="button"
@@ -123,7 +123,7 @@ export const AnimatedStoryPlayer: React.FC<AnimatedStoryPlayerProps> = ({
             className="calm-button bg-pastel-peach/70 hover:bg-pastel-peach text-orange-950 px-4 py-2.5 min-h-[46px]"
           >
             <RotateCcw className="w-4 h-4" />
-            <span>Replay</span>
+            <span>{t(settings.language, 'replay')}</span>
           </button>
         </div>
 
@@ -151,7 +151,7 @@ export const AnimatedStoryPlayer: React.FC<AnimatedStoryPlayerProps> = ({
               }}
               className="calm-button bg-pastel-mint hover:bg-emerald-200 text-emerald-950 px-5 py-2 min-h-[44px]"
             >
-              <span>Next</span>
+              <span>{t(settings.language, 'next')}</span>
               <ChevronRight className="w-5 h-5" />
             </button>
           ) : (

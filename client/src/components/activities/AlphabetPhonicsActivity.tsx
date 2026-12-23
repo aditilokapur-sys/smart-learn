@@ -23,6 +23,7 @@ export const AlphabetPhonicsActivity: React.FC<Props> = ({
   const [activeLetter, setActiveLetter] = useState(cfg.letters[0]);
   const [attempts, setAttempts] = useState(0);
   const [nudge, setNudge] = useState('');
+  const [completed, setCompleted] = useState(false);
 
   const handleCardTap = (item: (typeof cfg.letters)[number]) => {
     setActiveLetter(item);
@@ -31,16 +32,18 @@ export const AlphabetPhonicsActivity: React.FC<Props> = ({
   };
 
   const handleChallengePick = (optId: string, isCorrect?: boolean) => {
+    if (completed) return;
     const nextAttempts = attempts + 1;
     setAttempts(nextAttempts);
     if (isCorrect) {
+      setCompleted(true);
       chime('success');
       speak(activity.encouragementText);
       onComplete({ isCorrect: true, attemptsUsed: nextAttempts, hintUsed: hintVisible });
     } else {
       chime('tryAgain');
-      setNudge(`Listen closely: ${cfg.challengeLetter} for... try tapping the ${cfg.challengeLetter} card above!`);
-      speak(`Let's listen to the ${cfg.challengeLetter} card above!`);
+      setNudge(`It's okay to try again! Listen to the ${cfg.challengeLetter} card above—you've got this!`);
+      speak(`It's okay to try again! Listen to the ${cfg.challengeLetter} card above!`);
       if (nextAttempts >= 2) onShowHint();
     }
   };

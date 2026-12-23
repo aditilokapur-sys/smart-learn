@@ -24,12 +24,14 @@ export const CountingActivity: React.FC<CountingActivityProps> = ({
   const [removedIds, setRemovedIds] = useState<number[]>([]);
   const [attempts, setAttempts] = useState(0);
   const [feedback, setFeedback] = useState<string>('');
+  const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
     setTappedIds([]);
     setRemovedIds([]);
     setAttempts(0);
     setFeedback('');
+    setCompleted(false);
   }, [activity.id]);
 
   const handleTapObject = (index: number) => {
@@ -53,16 +55,21 @@ export const CountingActivity: React.FC<CountingActivityProps> = ({
   };
 
   const handleAnswer = (val: number) => {
+    if (completed) return;
     const nextAttempts = attempts + 1;
     setAttempts(nextAttempts);
 
     if (val === cfg.targetAnswer) {
+      setCompleted(true);
       chime('success');
       speak(activity.encouragementText);
       onComplete({ isCorrect: true, attemptsUsed: nextAttempts, hintUsed: hintVisible });
     } else {
       chime('tryAgain');
-      const gentle = "Let's count carefully together! Try tapping each object or use a hint.";
+      const gentle =
+        nextAttempts % 2 === 1
+          ? localizeText("It's okay to try again. You've got this!", settings.language)
+          : localizeText('Every mistake helps you learn something new!', settings.language);
       setFeedback(gentle);
       speak(gentle);
       if (nextAttempts >= 2) {

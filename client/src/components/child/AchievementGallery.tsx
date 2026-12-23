@@ -68,7 +68,7 @@ export const AchievementGallery: React.FC<{ onBack: () => void }> = ({ onBack })
           </div>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <div className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 text-center">
             <div className="flex items-center justify-center gap-1 font-extrabold text-2xl text-amber-800">
               <Star className="w-6 h-6 fill-amber-400 text-amber-500" />
@@ -83,8 +83,44 @@ export const AchievementGallery: React.FC<{ onBack: () => void }> = ({ onBack })
             </div>
             <div className="text-xs font-bold text-emerald-700">Learning Points</div>
           </div>
+          <div className="bg-pastel-blue/60 border border-sky-200 rounded-2xl px-4 py-3 text-center">
+            <div className="font-extrabold text-2xl text-sky-900">
+              🔥 {data?.currentStreakDays ?? activeChild?.currentStreakDays ?? 1}
+            </div>
+            <div className="text-xs font-bold text-sky-800">Day Streak</div>
+          </div>
         </div>
       </div>
+
+      {/* Milestone Progress Card */}
+      {(() => {
+        const totalStars = data?.totalStars ?? activeChild?.totalStars ?? 0;
+        const nextGoal = totalStars < 10 ? 10 : totalStars < 25 ? 25 : totalStars < 50 ? 50 : 100;
+        const pct = Math.min(100, Math.round((totalStars / nextGoal) * 100));
+        const unlockedStickers = (data?.stickers || []).filter((s) => s.unlocked).length;
+        const totalStickers = (data?.stickers || []).length || 8;
+        return (
+          <div className="calm-card p-5 bg-white border-2 border-amber-100 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-extrabold text-slate-800">
+                🌟 Next Star Milestone: {totalStars} / {nextGoal} Stars
+              </span>
+              <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-pastel-pink text-rose-900">
+                Stickers Collected: {unlockedStickers} / {totalStickers}
+              </span>
+            </div>
+            <div className="w-full h-3.5 bg-amber-50 rounded-full overflow-hidden border border-amber-100">
+              <div
+                className="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 rounded-full transition-all duration-500"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <p className="text-xs font-bold text-slate-600">
+              Every lesson, sound, and gentle try brings you closer to your next reward!
+            </p>
+          </div>
+        );
+      })()}
 
       {/* Choose Personalized Mascot */}
       <div className="calm-card p-6 bg-white space-y-4">

@@ -1,10 +1,10 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { AccessibilitySettings } from '../../../shared/types';
-import { playGentleChime, speakText, stopSpeaking } from '../utils/speech';
+import { playAudioClip, playGentleChime, speakText, stopSpeaking } from '../utils/speech';
 
 const DEFAULT_SETTINGS: AccessibilitySettings = {
   audioEnabled: true,
-  audioSpeed: 0.9,
+  audioSpeed: 0.85,
   captionsEnabled: true,
   reducedMotion: false,
   highContrast: false,
@@ -18,6 +18,7 @@ interface AccessibilityContextValue {
   updateSettings: (patch: Partial<AccessibilitySettings>) => void;
   setAllSettings: (next: AccessibilitySettings) => void;
   speak: (text: string, onEnd?: () => void) => void;
+  playClip: (src: string, volume?: number) => Promise<{ ok: boolean; error?: string }>;
   chime: (kind: 'success' | 'tap' | 'tryAgain') => void;
   stopAudio: () => void;
 }
@@ -59,13 +60,20 @@ export const AccessibilityProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
+  const playClip = (src: string, volume?: number) => {
+    return playAudioClip(src, {
+      enabled: settings.audioEnabled,
+      volume,
+    });
+  };
+
   const chime = (kind: 'success' | 'tap' | 'tryAgain') => {
     playGentleChime(kind, settings.audioEnabled);
   };
 
   return (
     <AccessibilityContext.Provider
-      value={{ settings, updateSettings, setAllSettings, speak, chime, stopAudio: stopSpeaking }}
+      value={{ settings, updateSettings, setAllSettings, speak, playClip, chime, stopAudio: stopSpeaking }}
     >
       {children}
     </AccessibilityContext.Provider>

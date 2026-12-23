@@ -1,5 +1,10 @@
+import dns from 'node:dns';
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
+
+dns.setDefaultResultOrder('ipv4first');
+net.setDefaultAutoSelectFamilyAttemptTimeout(500);
 import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express from 'express';

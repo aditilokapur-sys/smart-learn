@@ -210,7 +210,7 @@ export const ChildDashboard: React.FC<{ pauseRequested?: boolean; onClearPause?:
                       </span>
                       {isDue && (
                         <span className="px-2.5 py-0.5 rounded-full bg-pastel-peach text-orange-900 text-xs font-extrabold">
-                          {settings.language === 'hi' ? 'दोहराव तैयार' : 'Gentle Review Ready'}
+                          {t(settings.language, 'gentleReviewReady')}
                         </span>
                       )}
                     </div>
@@ -222,7 +222,7 @@ export const ChildDashboard: React.FC<{ pauseRequested?: boolean; onClearPause?:
                 {/* Mastery Bar */}
                 <div>
                   <div className="flex justify-between text-xs font-bold text-slate-500 mb-1">
-                    <span>{settings.language === 'hi' ? 'आराम और प्रगति' : 'Comfort & Mastery'}</span>
+                    <span>{t(settings.language, 'comfortMastery')}</span>
                     <span>{Math.round((p?.masteryScore ?? 0.25) * 100)}%</span>
                   </div>
                   <div className="w-full h-2.5 bg-amber-50 rounded-full overflow-hidden">
@@ -265,7 +265,7 @@ export const ChildDashboard: React.FC<{ pauseRequested?: boolean; onClearPause?:
   ).length;
 
   const greetingMsg =
-    settings.language === 'hi'
+    settings.language !== 'en'
       ? t(settings.language, 'mascotGreeting')
       : MASCOT_INFO[activeChild.mascot].greeting;
 

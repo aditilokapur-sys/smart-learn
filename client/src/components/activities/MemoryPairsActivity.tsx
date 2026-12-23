@@ -24,6 +24,7 @@ export const MemoryPairsActivity: React.FC<Props> = ({ activity, onComplete, hin
   const [flipped, setFlipped] = useState<string[]>([]);
   const [matched, setMatched] = useState<string[]>([]);
   const [moves, setMoves] = useState(0);
+  const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
     const deck: CardNode[] = [];
@@ -36,10 +37,11 @@ export const MemoryPairsActivity: React.FC<Props> = ({ activity, onComplete, hin
     setFlipped([]);
     setMatched([]);
     setMoves(0);
+    setCompleted(false);
   }, [activity.id]);
 
   const handleFlip = (card: CardNode) => {
-    if (flipped.length === 2 || flipped.includes(card.uid) || matched.includes(card.pairId)) return;
+    if (completed || flipped.length === 2 || flipped.includes(card.uid) || matched.includes(card.pairId)) return;
     chime('tap');
     speak(card.label);
     const nextFlipped = [...flipped, card.uid];
@@ -54,6 +56,7 @@ export const MemoryPairsActivity: React.FC<Props> = ({ activity, onComplete, hin
         setFlipped([]);
         chime('success');
         if (nextMatched.length === cfg.pairs.length) {
+          setCompleted(true);
           speak(activity.encouragementText);
           onComplete({ isCorrect: true, attemptsUsed: Math.max(1, Math.ceil(moves / cfg.pairs.length)), hintUsed: hintVisible });
         }

@@ -1,5 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
+import { useAccessibility } from '../../context/AccessibilityContext';
+import { localizeText } from '../../i18n/contentHi';
 import { VisualIllustration } from '../common/VisualIllustration';
 
 interface StorySceneCanvasProps {
@@ -11,6 +13,8 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
   scene,
   reducedMotion = false,
 }) => {
+  const { settings, playClip } = useAccessibility();
+  const lang = settings.language;
   const floatAnim = (delay = 0) =>
     reducedMotion
       ? undefined
@@ -441,21 +445,24 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
     return (
       <div className="flex flex-wrap justify-center gap-4">
         {[
-          { ill: 'cow', txt: 'Moo!' },
-          { ill: 'cat', txt: 'Meow!' },
-          { ill: 'duck', txt: 'Quack!' },
-          { ill: 'bird', txt: 'Bird' },
+          { ill: 'cow', txt: 'Moo!', audio: '/audio/animals/cow.mp3' },
+          { ill: 'cat', txt: 'Meow!', audio: '/audio/animals/cat.mp3' },
+          { ill: 'dog', txt: 'Woof!', audio: '/audio/animals/dog.mp3' },
+          { ill: 'duck', txt: 'Quack!', audio: '/audio/animals/duck.mp3' },
+          { ill: 'bird', txt: 'Bird', audio: '/audio/animals/bird.mp3' },
         ].map((a, i) => (
-          <motion.div
+          <motion.button
             key={a.ill}
+            type="button"
+            onClick={() => playClip(a.audio)}
             animate={floatAnim(i * 0.2)}
-            className="bg-white rounded-3xl p-3.5 border border-emerald-100 flex flex-col items-center gap-1.5 shadow-sm"
+            className="bg-white hover:bg-pastel-mint/40 rounded-3xl p-3.5 border-2 border-emerald-100 hover:border-emerald-300 flex flex-col items-center gap-1.5 shadow-sm transition cursor-pointer"
           >
             <VisualIllustration name={a.ill} size={56} />
             <span className="px-3 py-0.5 rounded-full bg-pastel-mint font-extrabold text-xs text-emerald-900">
-              {a.txt}
+              🔊 {localizeText(a.txt, lang)}
             </span>
-          </motion.div>
+          </motion.button>
         ))}
       </div>
     );
@@ -475,7 +482,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
             className="bg-white rounded-3xl p-4 border border-sky-100 flex flex-col items-center gap-1.5 shadow-sm"
           >
             <VisualIllustration name={s.ill} size={58} />
-            <span className="text-xs font-extrabold text-slate-700">{s.label}</span>
+            <span className="text-xs font-extrabold text-slate-700">{localizeText(s.label, lang)}</span>
           </motion.div>
         ))}
       </div>
@@ -504,7 +511,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
             className="bg-white rounded-3xl p-4 border border-amber-100 flex flex-col items-center gap-1.5 shadow-sm"
           >
             <VisualIllustration name={c.ill} size={60} />
-            <span className="text-xs font-extrabold text-slate-700">{c.label}</span>
+            <span className="text-xs font-extrabold text-slate-700">{localizeText(c.label, lang)}</span>
           </motion.div>
         ))}
       </div>
@@ -518,7 +525,7 @@ export const StorySceneCanvas: React.FC<StorySceneCanvasProps> = ({
           <motion.div key={h} animate={floatAnim(i * 0.25)} className="flex flex-col items-center gap-1.5">
             <VisualIllustration name={h} size={72} />
             <span className="font-extrabold text-sm capitalize text-slate-800 bg-white/90 px-3 py-0.5 rounded-full">
-              {h}
+              {localizeText(h, lang)}
             </span>
           </motion.div>
         ))}

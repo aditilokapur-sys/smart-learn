@@ -28,46 +28,59 @@ function findCacheDir(): string {
 const TTS_CACHE_DIR = findCacheDir();
 
 // Warm, soft female neural voices for every supported language
-const VOICE_MAP: Record<string, { edgeVoice: string; gttsLang: string }> = {
-  en: { edgeVoice: 'en-US-JennyNeural', gttsLang: 'en' },
-  hi: { edgeVoice: 'hi-IN-SwaraNeural', gttsLang: 'hi' },
-  es: { edgeVoice: 'es-ES-ElviraNeural', gttsLang: 'es' },
-  fr: { edgeVoice: 'fr-FR-DeniseNeural', gttsLang: 'fr' },
+const VOICE_MAP: Record<
+  string,
+  { edgeVoice: string; gttsLang: string; pitch: string; volume: string; rateScale: number }
+> = {
+  en: { edgeVoice: 'en-US-AvaNeural', gttsLang: 'en', pitch: '-2Hz', volume: '-18%', rateScale: 0.93 },
+  hi: { edgeVoice: 'hi-IN-SwaraNeural', gttsLang: 'hi', pitch: '+0Hz', volume: '-10%', rateScale: 0.96 },
+  kn: { edgeVoice: 'kn-IN-SapnaNeural', gttsLang: 'kn', pitch: '+0Hz', volume: '-10%', rateScale: 0.96 },
+  es: { edgeVoice: 'es-ES-ElviraNeural', gttsLang: 'es', pitch: '+0Hz', volume: '-12%', rateScale: 0.95 },
+  fr: { edgeVoice: 'fr-FR-YvetteNeural', gttsLang: 'fr', pitch: '+0Hz', volume: '-12%', rateScale: 0.95 },
 };
 
 async function synthesizeWithEdgeNeural(
   text: string,
-  voiceName: string,
+  voiceCfg: { edgeVoice: string; pitch: string; volume: string; rateScale: number },
   rate: number
 ): Promise<Buffer> {
-  const tts = new MsEdgeTTS();
-  await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-  const clampedRate = Math.max(0.65, Math.min(1.15, rate));
-  // Soft, warm, gentle female tone (slightly slower & warm pitch)
-  const { audioStream } = tts.toStream(text, {
-    rate: clampedRate,
-    pitch: '+4Hz',
-  });
-
-  const chunks: Buffer[] = [];
-  await new Promise<void>((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error('Edge TTS timeout')), 8000);
-    audioStream.on('data', (chunk: Buffer) => chunks.push(chunk));
-    audioStream.on('end', () => {
-      clearTimeout(timeout);
-      resolve();
+  const tts = new MsEdgeTTS({ connectionTimeoutMs: 4500, synthesisTimeoutMs: 6000 });
+  try {
+    await tts.setMetadata(voiceCfg.edgeVoice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    const clampedRate = Math.max(0.65, Math.min(1.1, rate * voiceCfg.rateScale));
+    // Soft, warm, gentle female tone suitable for children
+    const { audioStream } = tts.toStream(text, {
+      rate: clampedRate,
+      pitch: voiceCfg.pitch,
+      volume: voiceCfg.volume,
     });
-    audioStream.on('error', (err: Error) => {
-      clearTimeout(timeout);
-      reject(err);
-    });
-  });
 
-  const buffer = Buffer.concat(chunks);
-  if (buffer.length < 100) {
-    throw new Error('Empty Edge TTS audio buffer');
+    const chunks: Buffer[] = [];
+    await new Promise<void>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Edge TTS timeout')), 6500);
+      audioStream.on('data', (chunk: Buffer) => chunks.push(chunk));
+      audioStream.on('end', () => {
+        clearTimeout(timeout);
+        resolve();
+      });
+      audioStream.on('error', (err: Error) => {
+        clearTimeout(timeout);
+        reject(err);
+      });
+    });
+
+    const buffer = Buffer.concat(chunks);
+    if (buffer.length < 100) {
+      throw new Error('Empty Edge TTS audio buffer');
+    }
+    return buffer;
+  } finally {
+    try {
+      tts.close();
+    } catch {
+      // Ignore close errors
+    }
   }
-  return buffer;
 }
 
 async function synthesizeWithGoogleTts(text: string, lang: string): Promise<Buffer> {
@@ -78,6 +91,7 @@ async function synthesizeWithGoogleTts(text: string, lang: string): Promise<Buff
     headers: {
       'User-Agent': 'Mozilla/5.0',
     },
+    signal: AbortSignal.timeout(4500),
   });
   if (!res.ok) {
     throw new Error(`Google TTS status ${res.status}`);
@@ -107,7 +121,7 @@ ttsRouter.get('/', async (req, res) => {
   const voiceCfg = VOICE_MAP[lang] || VOICE_MAP.en;
   const cacheKey = crypto
     .createHash('sha256')
-    .update(`${voiceCfg.edgeVoice}|${rate.toFixed(2)}|${text}`)
+    .update(`v2-soft|${voiceCfg.edgeVoice}|${voiceCfg.pitch}|${voiceCfg.volume}|${rate.toFixed(2)}|${text}`)
     .digest('hex');
   const cacheFile = path.join(TTS_CACHE_DIR, `${cacheKey}.mp3`);
 
@@ -122,7 +136,7 @@ ttsRouter.get('/', async (req, res) => {
 
     let audioBuffer: Buffer | null = null;
     try {
-      audioBuffer = await synthesizeWithEdgeNeural(text, voiceCfg.edgeVoice, rate);
+      audioBuffer = await synthesizeWithEdgeNeural(text, voiceCfg, rate);
     } catch {
       try {
         audioBuffer = await synthesizeWithGoogleTts(text, voiceCfg.gttsLang);

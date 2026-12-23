@@ -23,7 +23,7 @@ export const LearningGamesHub: React.FC<LearningGamesHubProps> = ({ onBack }) =>
   const awardGameStar = (msgEn: string, msgHi: string) => {
     setSessionStars((s) => s + 2);
     chime('success');
-    speak(isHi ? msgHi : msgEn);
+    speak(isHi ? msgHi : t(settings.language, 'greatJob') + ' ' + (settings.language === 'en' ? msgEn : ''));
   };
 
   return (
@@ -120,13 +120,13 @@ export const LearningGamesHub: React.FC<LearningGamesHubProps> = ({ onBack }) =>
           </div>
         </div>
       ) : game === 'memory' ? (
-        <MemoryGame isHi={isHi} onWin={() => awardGameStar('Wonderful memory match!', 'बहुत बढ़िया! आपने सभी जोड़ियाँ मिला लीं!')} />
+        <MemoryGame isHi={isHi} onWin={() => awardGameStar('Wonderful! Keep learning!', 'बहुत बढ़िया! आपने सभी जोड़ियाँ मिला लीं!')} />
       ) : game === 'word_pic' ? (
-        <WordPictureGame isHi={isHi} onWin={() => awardGameStar('Great word matching!', 'शाबाश! आपने सही चित्र पहचाना!')} />
+        <WordPictureGame isHi={isHi} onWin={() => awardGameStar('Amazing work!', 'शाबाश! आपने सही चित्र पहचाना!')} />
       ) : game === 'pattern' ? (
-        <PatternPuzzleGame isHi={isHi} onWin={() => awardGameStar('You solved the pattern!', 'वाह! आपने पैटर्न पूरा कर लिया!')} />
+        <PatternPuzzleGame isHi={isHi} onWin={() => awardGameStar('Fantastic effort!', 'वाह! आपने पैटर्न पूरा कर लिया!')} />
       ) : (
-        <EcoSorterGame isHi={isHi} onWin={() => awardGameStar('Clean planet champion!', 'बहुत अच्छे! धरती को साफ़ रखने में मदद की!')} />
+        <EcoSorterGame isHi={isHi} onWin={() => awardGameStar("You're doing great!", 'बहुत अच्छे! धरती को साफ़ रखने में मदद की!')} />
       )}
     </div>
   );

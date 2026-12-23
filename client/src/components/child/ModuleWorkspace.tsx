@@ -51,6 +51,7 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
   const [hintVisible, setHintVisible] = useState(false);
   const [celebration, setCelebration] = useState<AttemptResult | null>(null);
   const startTimeRef = useRef<number>(Date.now());
+  const submittingRef = useRef<boolean>(false);
 
   const isFavorite = activeChild?.favoriteTopics.includes(topic.id) || false;
 
@@ -112,7 +113,8 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
     attemptsUsed: number;
     hintUsed: boolean;
   }) => {
-    if (!activeChild || !decision) return;
+    if (!activeChild || !decision || submittingRef.current) return;
+    submittingRef.current = true;
     const timeTakenMs = Math.max(1200, Date.now() - startTimeRef.current);
     const payload = {
       childId: activeChild.id,
@@ -153,6 +155,8 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
         encouragingMessage: 'Great job! Saved offline to sync later!',
         nextAdaptiveDecision: decision,
       });
+    } finally {
+      submittingRef.current = false;
     }
   };
 
@@ -190,13 +194,7 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
           >
             <Heart className={`w-4 h-4 ${isFavorite ? 'fill-rose-500 text-rose-500' : ''}`} />
             <span>
-              {settings.language === 'hi'
-                ? isFavorite
-                  ? 'सहेजा गया'
-                  : 'पसंदीदा'
-                : isFavorite
-                  ? 'Saved'
-                  : 'Favorite'}
+              {isFavorite ? t(settings.language, 'saved') : t(settings.language, 'favorite')}
             </span>
           </button>
         </div>
@@ -252,7 +250,7 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
           />
         ) : loading || !activity ? (
           <div className="py-16 text-center text-slate-500 font-bold text-lg">
-            Preparing your personalized activity...
+            {t(settings.language, 'preparingActivity')}
           </div>
         ) : (
           <div className="space-y-6">
@@ -296,7 +294,7 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
               <div className="bg-pastel-lavender/70 border border-purple-200 rounded-2xl px-4 py-2.5 text-sm font-bold text-purple-900 flex items-center gap-2">
                 <Sparkles className="w-4 h-4" />
                 <span>
-                  {settings.language === 'hi' ? 'आसान दोहराव: ' : 'Gentle Spaced Review: '}
+                  {t(settings.language, 'gentleSpacedReview')}:{' '}
                   {localizeText(decision.gentleMessageForChild, settings.language)}
                 </span>
               </div>
@@ -304,7 +302,7 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
 
             {hintVisible && (
               <div className="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 text-amber-950 font-bold text-center">
-                💡 Helpful Hint: {activity.hintText}
+                💡 {t(settings.language, 'helpfulHint')}: {activity.hintText}
               </div>
             )}
 
@@ -379,6 +377,7 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
           message={celebration.encouragingMessage}
           starsEarned={celebration.starsEarned}
           pointsEarned={celebration.pointsEarned}
+          isPracticeRepeat={celebration.isPracticeRepeat}
           newBadges={celebration.newBadges}
           newSticker={celebration.newSticker}
           newCertificate={celebration.newCertificate}
@@ -389,7 +388,7 @@ export const ModuleWorkspace: React.FC<ModuleWorkspaceProps> = ({
             setDecision(next);
             setHintVisible(false);
             startTimeRef.current = Date.now();
-            speak(next.activity.instructionAudio);
+            speak(localizeActivity(next.activity, settings.language).instructionAudio);
           }}
         />
       )}

@@ -203,6 +203,47 @@ learningRouter.post('/attempt', (req: AuthenticatedRequest, res) => {
     return;
   }
 
+  // Guard against accidental double-submissions within 3 seconds for the same activity
+  const recentSame = db
+    .prepare(
+      `SELECT created_at FROM activity_attempts
+       WHERE child_id = ? AND activity_id = ? AND completed = 1
+       ORDER BY created_at DESC LIMIT 1`
+    )
+    .get(child.id, submission.activityId) as { created_at: string } | undefined;
+
+  if (recentSame && Date.now() - new Date(recentSame.created_at).getTime() < 3000) {
+    const currentProgress = getOrCreateProgress(child, topic.id);
+    const nextAdaptiveDecision = adaptivePolicy.selectNextActivity(
+      child,
+      topic,
+      currentProgress,
+      submission.activityId
+    );
+    res.json({
+      updatedProgress: currentProgress,
+      starsEarned: 0,
+      pointsEarned: 0,
+      newBadges: [],
+      newSticker: null,
+      newCertificate: null,
+      encouragingMessage: "You're doing great!",
+      isPracticeRepeat: true,
+      levelChanged: 'same',
+      rewardSignal: 0,
+      nextAdaptiveDecision,
+    });
+    return;
+  }
+
+  const priorCompletedRow = db
+    .prepare(
+      `SELECT COUNT(*) as cnt FROM activity_attempts
+       WHERE child_id = ? AND activity_id = ? AND completed = 1 AND is_correct = 1`
+    )
+    .get(child.id, submission.activityId) as { cnt: number };
+  const alreadyCompletedBefore = Number(priorCompletedRow?.cnt || 0) > 0;
+
   const currentProgress = getOrCreateProgress(child, topic.id);
   const { updated, levelChanged, rewardSignal } = adaptivePolicy.updateAfterAttempt(
     child,
@@ -234,7 +275,13 @@ learningRouter.post('/attempt', (req: AuthenticatedRequest, res) => {
     new Date().toISOString()
   );
 
-  const rewards = evaluateAndGrantRewards(child, updated, submission, levelChanged);
+  const rewards = evaluateAndGrantRewards(
+    child,
+    updated,
+    submission,
+    levelChanged,
+    alreadyCompletedBefore
+  );
   const nextAdaptiveDecision = adaptivePolicy.selectNextActivity(
     child,
     topic,
